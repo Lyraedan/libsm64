@@ -375,9 +375,6 @@ SM64_LIB_FN void sm64_set_mario_position(int32_t marioId, float x, float y, floa
     gMarioState->pos[1] = y;
     gMarioState->pos[2] = z;
     vec3f_copy(gMarioState->marioObj->header.gfx.pos, gMarioState->pos);
-    gMarioState->marioObj->rawData.asF32[6] = x;   // oPosX
-    gMarioState->marioObj->rawData.asF32[7] = y;   // oPosY
-    gMarioState->marioObj->rawData.asF32[8] = z;   // oPosZ
 }
 
 SM64_LIB_FN void sm64_set_mario_angle(int32_t marioId, float x, float y, float z)
