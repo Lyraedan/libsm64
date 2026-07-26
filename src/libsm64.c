@@ -375,6 +375,9 @@ SM64_LIB_FN void sm64_set_mario_position(int32_t marioId, float x, float y, floa
     gMarioState->pos[1] = y;
     gMarioState->pos[2] = z;
     vec3f_copy(gMarioState->marioObj->header.gfx.pos, gMarioState->pos);
+    gMarioState->marioObj->rawData.asF32[6] = x;   // oPosX
+    gMarioState->marioObj->rawData.asF32[7] = y;   // oPosY
+    gMarioState->marioObj->rawData.asF32[8] = z;   // oPosZ
 }
 
 SM64_LIB_FN void sm64_set_mario_angle(int32_t marioId, float x, float y, float z)
@@ -435,6 +438,30 @@ SM64_LIB_FN void sm64_set_mario_forward_velocity(int32_t marioId, float vel)
     global_state_bind( globalState );
 
     gMarioState->forwardVel = vel;
+}
+
+SM64_LIB_FN void sm64_set_mario_used_obj(int32_t marioId, float x, float y, float z, float height)
+{
+    if( marioId >= s_mario_instance_pool.size || s_mario_instance_pool.objects[marioId] == NULL )
+    {
+        DEBUG_PRINT("Tried to use non-existant Mario with ID: %d", marioId);
+        return;
+    }
+
+    struct GlobalState *globalState = ((struct MarioInstance *)s_mario_instance_pool.objects[ marioId ])->globalState;
+    global_state_bind( globalState );
+
+    struct Object *marioObj = gMarioState->marioObj;
+    gMarioState->usedObj = marioObj;
+
+    marioObj->rawData.asF32[6] = x;   // oPosX
+    marioObj->rawData.asF32[7] = y;   // oPosY
+    marioObj->rawData.asF32[8] = z;   // oPosZ
+    marioObj->hitboxHeight = height + 100.0f;
+    marioObj->hitboxDownOffset = 0.0f;
+    marioObj->rawData.asS32[0x0F] = 0;    // oMoveAnglePitch
+    marioObj->rawData.asS32[0x11] = 0;    // oMoveAngleRoll
+    marioObj->rawData.asF32[0x22] = 0.0f; // oMarioPolePos
 }
 
 SM64_LIB_FN void sm64_set_mario_invincibility(int32_t marioId, int16_t timer)

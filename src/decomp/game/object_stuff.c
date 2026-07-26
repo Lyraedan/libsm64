@@ -132,9 +132,11 @@ static void copy_mario_state_to_object(void) {
     gCurrentObject->oVelY = gMarioState->vel[1];
     gCurrentObject->oVelZ = gMarioState->vel[2];
 
-    gCurrentObject->oPosX = gMarioState->pos[0];
-    gCurrentObject->oPosY = gMarioState->pos[1];
-    gCurrentObject->oPosZ = gMarioState->pos[2];
+    if (gMarioState->usedObj != gMarioState->marioObj) {
+        gCurrentObject->oPosX = gMarioState->pos[0];
+        gCurrentObject->oPosY = gMarioState->pos[1];
+        gCurrentObject->oPosZ = gMarioState->pos[2];
+    }
 
     gCurrentObject->oMoveAnglePitch = gCurrentObject->header.gfx.angle[0];
     gCurrentObject->oMoveAngleYaw = gCurrentObject->header.gfx.angle[1];

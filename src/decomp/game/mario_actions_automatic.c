@@ -71,8 +71,16 @@ s32 set_pole_position(struct MarioState *m, f32 offsetY) {
     f32 ceilHeight;
     s32 collided;
     s32 result = POLE_NONE;
-    f32 poleTop = m->usedObj->hitboxHeight - 100.0f;
     struct Object *marioObj = m->marioObj;
+
+    if (m->usedObj == NULL) {
+        m->usedObj = marioObj;
+    }
+
+    f32 poleTop = m->usedObj->hitboxHeight - 100.0f;
+    if (m->usedObj == marioObj) {
+        poleTop = 10000.0f;
+    }
 
     if (marioObj->oMarioPolePos > poleTop) {
         marioObj->oMarioPolePos = poleTop;
@@ -115,6 +123,10 @@ s32 set_pole_position(struct MarioState *m, f32 offsetY) {
     vec3s_set(m->marioObj->header.gfx.angle, m->usedObj->oMoveAnglePitch, m->faceAngle[1],
               m->usedObj->oMoveAngleRoll);
 
+    if (result != POLE_NONE && m->usedObj == m->marioObj) {
+        m->usedObj = NULL;
+    }
+
     return result;
 }
 
@@ -149,6 +161,7 @@ s32 act_holding_pole(struct MarioState *m) {
 
     if (m->controller->stickY > 16.0f) {
         f32 poleTop = m->usedObj->hitboxHeight - 100.0f;
+        if (m->usedObj == m->marioObj) poleTop = 10000.0f;
 //      const BehaviorScript *poleBehavior = virtual_to_segmented(0x13, m->usedObj->behavior);
 
         if (marioObj->oMarioPolePos < poleTop - 0.4f) {
@@ -217,7 +230,7 @@ s32 act_climbing_pole(struct MarioState *m) {
         return set_mario_action(m, ACT_HOLDING_POLE, 0);
     }
 
-    marioObj->oMarioPolePos += m->controller->stickY / 8.0f;
+    marioObj->oMarioPolePos -= m->controller->stickY / 8.0f;
     marioObj->oMarioPoleYawVel = 0;
     m->faceAngle[1] = cameraAngle - approach_s32((s16)(cameraAngle - m->faceAngle[1]), 0, 0x400, 0x400);
 
